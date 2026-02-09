@@ -55,7 +55,15 @@ const swipePower = (offset, velocity) => {
 export default function ImageSlider() {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [direction, setDirection] = useState(1) // 1 for right, -1 for left
+  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1024)
   const dragX = useMotionValue(0)
+  
+  // Handle window resize for responsive thumbnails
+  useEffect(() => {
+    const handleResize = () => setWindowWidth(window.innerWidth)
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
   
   // Auto-play functionality
   useEffect(() => {
@@ -146,14 +154,14 @@ export default function ImageSlider() {
         <div className="absolute inset-0 bg-black/70" />
       </motion.div>
       
-      {/* Text Overlay - Left Side */}
-      <div className="absolute top-12 left-12 z-50 text-white pointer-events-none">
+      {/* Text Overlay - Left Side - Responsive */}
+      <div className="absolute top-4 sm:top-8 md:top-12 left-4 sm:left-8 md:left-12 z-50 text-white pointer-events-none">
         <motion.h1 
           key={currentIndex}
           initial={{ opacity: 0, x: -50 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.3, duration: 0.6 }}
-          className="text-7xl font-bold leading-tight drop-shadow-2xl"
+          className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold leading-tight drop-shadow-2xl"
           style={{ 
             textShadow: '2px 2px 4px rgba(0,0,0,0.8)',
             fontFamily: 'system-ui, -apple-system, sans-serif'
@@ -166,10 +174,10 @@ export default function ImageSlider() {
         </motion.h1>
       </div>
       
-      {/* Top Right - STYLE Text */}
-      <div className="absolute top-8 right-12 z-50 pointer-events-none">
+      {/* Top Right - STYLE Text - Responsive */}
+      <div className="absolute top-4 sm:top-6 md:top-8 right-4 sm:right-8 md:right-12 z-50 pointer-events-none">
         <h2 
-          className="text-white text-8xl font-bold tracking-widest drop-shadow-2xl opacity-90"
+          className="text-white text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-bold tracking-widest drop-shadow-2xl opacity-90"
           style={{ 
             writingMode: 'vertical-rl',
             textOrientation: 'mixed',
@@ -180,15 +188,15 @@ export default function ImageSlider() {
         </h2>
       </div>
 
-      {/* Main Image Container - Only Active Image */}
+      {/* Main Image Container - Only Active Image - Responsive */}
       <div 
-        className="flex items-center justify-center h-[calc(100vh-200px)] relative"
+        className="flex items-center justify-center h-[calc(100vh-120px)] sm:h-[calc(100vh-150px)] md:h-[calc(100vh-200px)] relative px-4 sm:px-8"
         style={{ perspective: '1500px' }}
       >
         <AnimatePresence mode="wait">
           <motion.div
             key={currentIndex}
-            className="relative"
+            className="relative w-full max-w-[90vw] sm:max-w-[400px] md:max-w-[500px] lg:max-w-[550px]"
             initial={{ 
               x: 600,
               y: 400,
@@ -240,9 +248,9 @@ export default function ImageSlider() {
               transformOrigin: 'center center'
             }}
           >
-          {/* Single Active Card with white border - LARGER SIZE */}
+          {/* Single Active Card with white border - RESPONSIVE SIZE */}
           <div
-            className="relative w-[550px] h-[700px] rounded-3xl overflow-hidden border-[6px] border-white shadow-2xl"
+            className="relative w-full aspect-[11/14] rounded-2xl sm:rounded-3xl overflow-hidden border-4 sm:border-[6px] border-white shadow-2xl"
             style={{
               transformStyle: 'preserve-3d',
               boxShadow: '0 30px 60px -15px rgba(0, 0, 0, 0.8), 0 0 50px rgba(255, 255, 255, 0.1)'
@@ -260,9 +268,9 @@ export default function ImageSlider() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}  // Faster title display
-              className="absolute bottom-0 left-0 right-0 p-8 bg-gradient-to-t from-black/90 via-black/60 to-transparent"
+              className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 md:p-8 bg-gradient-to-t from-black/90 via-black/60 to-transparent"
             >
-              <h3 className="text-white text-3xl font-bold drop-shadow-lg">
+              <h3 className="text-white text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold drop-shadow-lg">
                 {images[currentIndex].title}
               </h3>
             </motion.div>
@@ -271,42 +279,49 @@ export default function ImageSlider() {
         </AnimatePresence>
       </div>
 
-      {/* Thumbnails at Bottom - Semi Circle Layout */}
-      <div className="absolute bottom-0 left-0 right-0 h-52 bg-gradient-to-t from-black via-black/95 to-transparent z-50">
+      {/* Thumbnails at Bottom - Semi Circle Layout - Responsive */}
+      <div className="absolute bottom-0 left-0 right-0 h-32 sm:h-40 md:h-52 bg-gradient-to-t from-black via-black/95 to-transparent z-50">
         <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
-          <div className="relative" style={{ width: '700px', height: '180px' }}>
+          <div className="relative w-full sm:w-[500px] md:w-[700px] h-full px-2">
             {images.map((image, index) => {
               const isActive = index === currentIndex
               const total = images.length
               const centerIndex = (total - 1) / 2
               const position = index - centerIndex
               
-              // Semi-circle calculations for D-shape - More gap between thumbnails
-              const angle = position * 20 // Increased angle for more spacing
-              const radius = 240 // Reduced radius to keep thumbnails on screen
+              // Semi-circle calculations for D-shape - Responsive radius and angle
+              const isMobile = windowWidth < 640
+              const isTablet = windowWidth >= 640 && windowWidth < 1024
+              
+              const angle = isMobile ? position * 15 : (isTablet ? position * 18 : position * 20)
+              const radius = isMobile ? 160 : (isTablet ? 200 : 240)
               const angleRad = (angle * Math.PI) / 180
               
               // Calculate X and Y positions for semi-circle arc
               const xPos = Math.sin(angleRad) * radius
-              const yPos = -Math.abs(Math.cos(angleRad) * radius) + radius - 90
+              const yPos = -Math.abs(Math.cos(angleRad) * radius) + radius - (isMobile ? 60 : (isTablet ? 75 : 90))
+              
+              // Responsive thumbnail sizes
+              const activeSize = isMobile ? 60 : (isTablet ? 80 : 100)
+              const inactiveSize = isMobile ? 45 : (isTablet ? 55 : 70)
               
               return (
                 <motion.button
                   key={image.id}
                   onClick={() => goToSlide(index)}
-                  className={`absolute rounded-full overflow-hidden border-[5px] ${
+                  className={`absolute rounded-full overflow-hidden border-[3px] sm:border-[4px] md:border-[5px] ${
                     isActive ? 'border-white shadow-xl shadow-white/30' : 'border-white/50'
                   } hover:border-white transition-all cursor-pointer bg-white`}
                   style={{
                     left: '50%',
-                    bottom: '20px',
+                    bottom: isMobile ? '10px' : (isTablet ? '15px' : '20px'),
                     transformOrigin: 'center'
                   }}
                   animate={{
                     x: xPos,
                     y: yPos,
-                    width: isActive ? 100 : 70,
-                    height: isActive ? 100 : 70,
+                    width: isActive ? activeSize : inactiveSize,
+                    height: isActive ? activeSize : inactiveSize,
                     scale: isActive ? 1.15 : 1
                   }}
                   transition={{
@@ -327,7 +342,7 @@ export default function ImageSlider() {
                   {isActive && (
                     <motion.div
                       layoutId="activeIndicator"
-                      className="absolute inset-0 ring-[6px] ring-purple-400/70 rounded-full"
+                      className="absolute inset-0 ring-[3px] sm:ring-[4px] md:ring-[6px] ring-purple-400/70 rounded-full"
                       style={{
                         boxShadow: '0 0 20px rgba(168, 85, 247, 0.6), inset 0 0 20px rgba(168, 85, 247, 0.2)'
                       }}
