@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-motion'
 
-// Sample images data - Replace these URLs with your actual images
 const images = [
   {
     id: 1,
@@ -54,22 +53,20 @@ const swipePower = (offset, velocity) => {
 
 export default function ImageSlider() {
   const [currentIndex, setCurrentIndex] = useState(0)
-  const [direction, setDirection] = useState(1) // 1 for right, -1 for left
+  const [direction, setDirection] = useState(1)
   const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1024)
   const dragX = useMotionValue(0)
   
-  // Handle window resize for responsive thumbnails
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth)
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
   }, [])
   
-  // Auto-play functionality
   useEffect(() => {
     const timer = setInterval(() => {
       paginate(1)
-    }, 4000) // 4 seconds (1.5s entry + 0.5s display + 2s exit)
+    }, 4000)
     
     return () => clearInterval(timer)
   }, [currentIndex])
@@ -89,12 +86,10 @@ export default function ImageSlider() {
     setCurrentIndex(index)
   }
 
-  // Calculate Cover Flow style for each card
   const getCoverFlowStyle = (index) => {
     const offset = index - currentIndex
     const absOffset = Math.abs(offset)
     
-    // Active (Center) card
     if (offset === 0) {
       return {
         x: 0,
@@ -108,7 +103,6 @@ export default function ImageSlider() {
       }
     }
     
-    // Left cards
     if (offset < 0) {
       return {
         x: offset * 220,
@@ -122,7 +116,6 @@ export default function ImageSlider() {
       }
     }
     
-    // Right cards
     return {
       x: offset * 220,
       scale: 0.8,
@@ -138,7 +131,6 @@ export default function ImageSlider() {
   return (
     <div className="relative w-full h-screen bg-black overflow-hidden">
       
-      {/* Dynamic Background - Active image with less blur */}
       <motion.div 
         key={currentIndex}
         className="absolute inset-0"
@@ -154,7 +146,6 @@ export default function ImageSlider() {
         <div className="absolute inset-0 bg-black/70" />
       </motion.div>
       
-      {/* Text Overlay - Left Side - Responsive */}
       <div className="absolute top-4 sm:top-8 md:top-12 left-4 sm:left-8 md:left-12 z-50 text-white pointer-events-none">
         <motion.h1 
           key={currentIndex}
@@ -174,7 +165,6 @@ export default function ImageSlider() {
         </motion.h1>
       </div>
       
-      {/* Top Right - STYLE Text - Responsive */}
       <div className="absolute top-4 sm:top-6 md:top-8 right-4 sm:right-8 md:right-12 z-50 pointer-events-none">
         <h2 
           className="text-white text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-bold tracking-widest drop-shadow-2xl opacity-90"
@@ -188,7 +178,6 @@ export default function ImageSlider() {
         </h2>
       </div>
 
-      {/* Main Image Container - Only Active Image - Responsive */}
       <div 
         className="flex items-center justify-center h-[calc(100vh-120px)] sm:h-[calc(100vh-150px)] md:h-[calc(100vh-200px)] relative px-4 sm:px-8"
         style={{ perspective: '1500px' }}
@@ -212,9 +201,9 @@ export default function ImageSlider() {
               scale: 1 
             }}
             exit={{ 
-              x: -500,  // Far left
-              y: 650,   // Bottom
-              rotate: -360,  // Full rotation
+              x: -500,
+              y: 650,
+              rotate: -360,
               opacity: 0, 
               scale: 0.1
             }}
@@ -222,23 +211,23 @@ export default function ImageSlider() {
               exit: {
                 x: { 
                   type: 'tween',
-                  duration: 2,  // Faster exit
+                  duration: 2,
                   ease: [0.43, 0.13, 0.23, 0.96]
                 },
                 y: { 
                   type: 'tween',
-                  duration: 2,  // Faster exit
+                  duration: 2,
                   ease: [0.17, 0.67, 0.83, 0.67]
                 },
                 rotate: {
                   type: 'tween',
-                  duration: 2,  // Faster rotation
+                  duration: 2,
                   ease: 'linear'
                 }
               },
               initial: {
                 type: 'spring',
-                stiffness: 60,  // Fast entry
+                stiffness: 60,
                 damping: 15,
                 duration: 1.5
               }
@@ -248,7 +237,6 @@ export default function ImageSlider() {
               transformOrigin: 'center center'
             }}
           >
-          {/* Single Active Card with white border - RESPONSIVE SIZE */}
           <div
             className="relative w-full aspect-[11/14] rounded-2xl sm:rounded-3xl overflow-hidden border-4 sm:border-[6px] border-white shadow-2xl"
             style={{
@@ -263,11 +251,10 @@ export default function ImageSlider() {
               draggable="false"
             />
             
-            {/* Card title - Bottom Left */}
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}  // Faster title display
+              transition={{ delay: 0.5 }}
               className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 md:p-8 bg-gradient-to-t from-black/90 via-black/60 to-transparent"
             >
               <h3 className="text-white text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold drop-shadow-lg">
@@ -279,7 +266,6 @@ export default function ImageSlider() {
         </AnimatePresence>
       </div>
 
-      {/* Thumbnails at Bottom - Semi Circle Layout - Responsive */}
       <div className="absolute bottom-0 left-0 right-0 h-32 sm:h-40 md:h-52 bg-gradient-to-t from-black via-black/95 to-transparent z-50">
         <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
           <div className="relative w-full sm:w-[500px] md:w-[700px] h-full px-2">
@@ -289,7 +275,6 @@ export default function ImageSlider() {
               const centerIndex = (total - 1) / 2
               const position = index - centerIndex
               
-              // Semi-circle calculations for D-shape - Responsive radius and angle
               const isMobile = windowWidth < 640
               const isTablet = windowWidth >= 640 && windowWidth < 1024
               
@@ -297,11 +282,9 @@ export default function ImageSlider() {
               const radius = isMobile ? 160 : (isTablet ? 200 : 240)
               const angleRad = (angle * Math.PI) / 180
               
-              // Calculate X and Y positions for semi-circle arc
               const xPos = Math.sin(angleRad) * radius
               const yPos = -Math.abs(Math.cos(angleRad) * radius) + radius - (isMobile ? 60 : (isTablet ? 75 : 90))
               
-              // Responsive thumbnail sizes
               const activeSize = isMobile ? 60 : (isTablet ? 80 : 100)
               const inactiveSize = isMobile ? 45 : (isTablet ? 55 : 70)
               
@@ -338,7 +321,6 @@ export default function ImageSlider() {
                     className="w-full h-full object-cover"
                   />
                   
-                  {/* Active indicator glow */}
                   {isActive && (
                     <motion.div
                       layoutId="activeIndicator"
@@ -350,7 +332,6 @@ export default function ImageSlider() {
                     />
                   )}
                   
-                  {/* Overlay for inactive thumbnails */}
                   {!isActive && (
                     <div className="absolute inset-0 bg-black/40 rounded-full" />
                   )}
